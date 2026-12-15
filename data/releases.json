@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.5.0-beta.11",
+    "date": "2026-12-15",
+    "channel": "beta",
+    "title": {
+      "fi": "Kylmäaineen vaihto",
+      "en": "Refrigerant retrofit"
+    },
+    "changes": {
+      "fi": [
+        "Kylmäaineen vaihto kattaa 232 yhdistelmää Danfossin T2/TE2-, TU-, TE- ja TGE-venttiileille. Lähtöaine voi olla R404A, R134a, R407C tai R22. Näet sopivuuden ja kapasiteetin muutoksen kolmella lämpötila-alueella. Jos valmistaja ei suosittele yhdistelmää, työkalu ei anna säätöohjetta."
+      ],
+      "en": [
+        "Refrigerant retrofit covers 232 combinations for Danfoss T2/TE2, TU, TE and TGE valves using R404A, R134a, R407C or R22. Compare suitability and capacity changes across three temperature ranges. No adjustment is shown for combinations the manufacturer advises against."
+      ]
+    }
+  },
+  {
     "version": "0.5.0-beta.10",
     "date": "2026-11-17",
     "channel": "beta",

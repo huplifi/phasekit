@@ -1,0 +1,135 @@
+.retrofit {
+  max-width: 40rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.retrofit h1 {
+  margin-bottom: 18px;
+}
+.retrofit-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.retrofit-fields label {
+  margin: 0;
+  align-self: end;
+}
+.retrofit-fields label:first-child {
+  grid-column: 1 / -1;
+}
+.retrofit-fields select {
+  margin-top: 4px;
+}
+.retrofit-result {
+  margin: 18px 0;
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 0.875rem;
+}
+.retrofit-pair {
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.retrofit-incompatible {
+  background: var(--status-error-background);
+  color: var(--status-error-foreground);
+}
+.retrofit-incompatible .retrofit-pair {
+  color: inherit;
+}
+.retrofit-result h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+.retrofit-limit {
+  margin: 4px 0 0;
+}
+.retrofit-turn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--divider);
+}
+.retrofit-turn svg {
+  color: var(--link);
+}
+.retrofit-turn strong {
+  display: block;
+  font-size: 1.125rem;
+}
+.retrofit table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.retrofit caption {
+  font-weight: 700;
+  font-size: 1rem;
+  text-align: left;
+}
+.retrofit th,
+.retrofit td {
+  padding: 10px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--divider);
+}
+.retrofit thead th {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.retrofit tr > :last-child {
+  text-align: right;
+}
+.retrofit-rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.retrofit-rating.good svg {
+  color: var(--status-success-foreground);
+}
+.retrofit-rating.check svg {
+  color: var(--status-warning-foreground);
+}
+.retrofit-rating.poor svg {
+  color: var(--status-error-foreground);
+}
+.retrofit-gwp {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 0.875rem;
+  margin: 14px 0;
+}
+.retrofit-note,
+.retrofit details {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.retrofit-note {
+  margin: 18px 0 4px;
+}
+.retrofit summary {
+  min-height: 44px;
+  padding: 12px 0;
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-width: 360px) {
+  .retrofit table {
+    font-size: 0.8125rem;
+  }
+  .retrofit thead th {
+    font-size: 0.75rem;
+  }
+  .retrofit-rating {
+    gap: 3px;
+  }
+}

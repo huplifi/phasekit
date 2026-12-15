@@ -8,6 +8,7 @@ import {
   Activity,
   ChartNoAxesCombined,
   GitCompareArrows,
+  Replace,
   Plus,
   Scale,
   Star,
@@ -28,6 +29,7 @@ import {
   formatDecimal,
 } from "../../../../packages/i18n/src";
 import type { MessageKey } from "../../../../packages/i18n/src";
+import { retrofitSources } from "../valve-retrofit";
 import { dataset } from "../data";
 import { useApp } from "../context";
 import { InfoHelp } from "./InfoHelp";
@@ -235,33 +237,43 @@ const toolItems = [
   { key: "ph", label: "shsc", icon: ChartNoAxesCombined },
   { key: "co2e", label: "kgCO2", icon: Scale },
   { key: "compare", label: "compare", icon: GitCompareArrows },
+  { key: "retrofit", label: "retrofit", icon: Replace },
 ] as const;
 
 export function ToolMenu({ refrigerant }: { refrigerant?: Refrigerant }) {
   const { t, go } = useApp();
   return (
     <div className="tool-list">
-      {toolItems.map(({ key, label, icon: Icon }) => (
-        <button
-          className="tool-row"
-          key={key}
-          onClick={() =>
-            go(`/${key}${refrigerant ? `/${refrigerant.id}` : ""}`)
-          }
-        >
-          <Icon size={22} aria-hidden="true" />
-          <span className={key === "co2e" ? "tool-row-co2e-label" : undefined}>
-            {key === "co2e" ? (
-              <>
-                kg <ArrowLeftRight size={16} aria-hidden="true" /> CO₂e
-              </>
-            ) : (
-              t(label)
-            )}
-          </span>
-          <ChevronRight size={20} aria-hidden="true" />
-        </button>
-      ))}
+      {toolItems
+        .filter(
+          ({ key }) =>
+            key !== "retrofit" ||
+            !refrigerant ||
+            retrofitSources.includes(refrigerant.id),
+        )
+        .map(({ key, label, icon: Icon }) => (
+          <button
+            className="tool-row"
+            key={key}
+            onClick={() =>
+              go(`/${key}${refrigerant ? `/${refrigerant.id}` : ""}`)
+            }
+          >
+            <Icon size={22} aria-hidden="true" />
+            <span
+              className={key === "co2e" ? "tool-row-co2e-label" : undefined}
+            >
+              {key === "co2e" ? (
+                <>
+                  kg <ArrowLeftRight size={16} aria-hidden="true" /> CO₂e
+                </>
+              ) : (
+                t(label)
+              )}
+            </span>
+            <ChevronRight size={20} aria-hidden="true" />
+          </button>
+        ))}
     </div>
   );
 }

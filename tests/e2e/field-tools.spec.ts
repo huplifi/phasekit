@@ -13,7 +13,7 @@ test("every tool has a distinct identity icon in the tools catalogue", async ({
 }) => {
   await page.goto("/#/tools");
   const tools = page.locator(".tool-row");
-  await expect(tools).toHaveCount(12);
+  await expect(tools).toHaveCount(15);
   // Only the leading SVG identifies a tool. Trailing chevrons, inline unit
   // arrows and bottom-navigation icons serve other purposes.
   const identities = await tools.evaluateAll((rows) =>
@@ -255,4 +255,115 @@ test("checklist keeps observations after reload, exports them and requires delet
     .getByRole("button", { name: "Vahvista poisto", exact: true })
     .click();
   await expect(page.getByLabel("Kohteen nimi", { exact: true })).toHaveCount(0);
+});
+
+test("retrofit keeps valve suitability separate from capacity and clears obsolete adjustments", async ({
+  page,
+}) => {
+  await page.goto("/#/tools");
+  await page.getByRole("button", { name: "Kylmäaineen vaihto" }).click();
+  await expect(page).toHaveURL(/#\/retrofit$/);
+  const valve = page.getByRole("combobox", {
+    name: "Termostaattinen paisuntaventtiili",
+  });
+  const from = page.getByRole("combobox", { name: "Nykyinen aine" });
+  const to = page.getByRole("combobox", { name: "Korvaava aine" });
+  const result = page.getByRole("region", { name: "Venttiilin arvio" });
+  const rows = result.locator("tbody tr");
+  await expect(result).toContainText("Danfoss T2/TE2 · R404A → R452A");
+  await expect(result).toContainText("1 kierros myötäpäivään");
+  await expect(rows).toHaveText([
+    /< −20\s°C.*Tarkista.*\+1 %/,
+    /−20…0\s°C.*Hyvä.*\+3 %/,
+    /> 0\s°C.*Hyvä.*\+5 %/,
+  ]);
+  await expect(result).toContainText(/3\s922 → 2\s139/);
+  await valve.selectOption("TU");
+  await expect(to).toHaveValue("r452a");
+  await expect(result).toContainText("1,5 kierrosta myötäpäivään");
+  await expect(rows.first()).toContainText(/Hyvä.*\+1 %/);
+  await to.selectOption("r449a");
+  await expect(result).toContainText("3 kierrosta myötäpäivään");
+  await expect(rows.first()).toContainText(/Heikko.*\+34 %/);
+  await from.selectOption("r134a");
+  await expect(to).toHaveValue("");
+  await expect(to.locator("option")).toHaveText(["Valitse", "R513A", "R450A"]);
+  await expect(result).toHaveCount(0);
+  await to.selectOption("r513a");
+  await expect(result).toContainText("0,75 kierrosta vastapäivään");
+  await expect(rows.first()).toContainText("−19 %");
+  await valve.selectOption("T2/TE2");
+  await expect(result).toContainText("Ei säätömuutosta");
+  await expect(result).not.toContainText("vastapäivään");
+  await page.getByText("Lähteet ja rajaukset", { exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: /Danfoss Ref Tools/ }),
+  ).toBeVisible();
+  await noOverflow(page);
+  const axe = await new AxeBuilder({ page })
+    .include(".retrofit")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(axe.violations).toEqual([]);
+});
+
+test("retrofit respects the source refrigerant and never substitutes an unsupported selection", async ({
+  page,
+}) => {
+  await page.goto("/#/refrigerants/r134a");
+  await page.getByRole("button", { name: "Kylmäaineen vaihto" }).click();
+  await expect(
+    page.getByRole("combobox", { name: "Nykyinen aine" }),
+  ).toHaveValue("r134a");
+  await expect(page.locator(".retrofit table")).toHaveCount(0);
+  await page.getByRole("button", { name: "Takaisin", exact: true }).click();
+  await expect(page).toHaveURL(/#\/refrigerants\/r134a$/);
+  await page.goto("/#/retrofit/r290");
+  await expect(
+    page.getByRole("combobox", { name: "Korvaava aine" }),
+  ).toBeDisabled();
+  await expect(page.locator(".retrofit table")).toHaveCount(0);
+  await expect(page.locator(".retrofit")).toContainText(
+    "ei ole tarkistettuja vaihtotietoja",
+  );
+});
+
+test("retrofit separates incompatible valves, conditional ranges and unavailable pairs", async ({
+  page,
+}) => {
+  await page.goto("/#/retrofit");
+  const valve = page.getByRole("combobox", {
+    name: "Termostaattinen paisuntaventtiili",
+  });
+  const from = page.getByRole("combobox", { name: "Nykyinen aine" });
+  const to = page.getByRole("combobox", { name: "Korvaava aine" });
+  const result = page.getByRole("region", { name: "Venttiilin arvio" });
+  await to.selectOption("r448a");
+  await valve.selectOption("TE 5");
+  await expect(result).toContainText("Venttiili ei sovellu");
+  await expect(result.locator(".retrofit-turn")).toHaveCount(0);
+  await expect(result).not.toContainText("Ei säätömuutosta");
+  await expect(result.locator("tbody tr")).toHaveText([
+    /Heikko.*\+36 %/,
+    /Heikko.*\+37 %/,
+    /Heikko.*\+35 %/,
+  ]);
+  await valve.selectOption("TE 12/TE 20");
+  await to.selectOption("r407h");
+  await expect(result).toContainText("8 kierrosta myötäpäivään");
+  await expect(result).toContainText("Heikko sopivuus · −20…0 °C, > 0 °C");
+  await expect(result).toContainText("Tarkista sopivuus · < −20 °C");
+  await valve.selectOption("TU");
+  await expect(to).toHaveValue("");
+  await expect(result).toHaveCount(0);
+  await valve.selectOption("TE 12/TE 20");
+  await expect(to).toHaveValue("");
+  await from.selectOption("r22");
+  await to.selectOption("r417c");
+  await expect(result).toContainText("Venttiili ei sovellu");
+  await expect(result).toContainText("Vertailukelpoisia GWP-arvoja ei ole");
+  await from.selectOption("r407c");
+  await to.selectOption("r448a");
+  await expect(result).toContainText("2 kierrosta vastapäivään");
+  await noOverflow(page);
 });

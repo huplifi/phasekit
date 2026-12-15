@@ -4,6 +4,7 @@ import {
   Thermometer,
   Waves,
   Zap,
+  ClipboardCheck,
   Ruler,
   BookOpen,
   ScanLine,
@@ -34,7 +35,7 @@ export function Tools() {
               path: "electrical-measurements",
               fi: "Sähkömittaukset",
               en: "Electrical measurements",
-              icon: Zap,
+              icon: ClipboardCheck,
             },
             {
               path: "scan",
