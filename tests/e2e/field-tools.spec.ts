@@ -273,9 +273,9 @@ test("retrofit keeps valve suitability separate from capacity and clears obsolet
   await expect(result).toContainText("Danfoss T2/TE2 · R404A → R452A");
   await expect(result).toContainText("1 kierros myötäpäivään");
   await expect(rows).toHaveText([
-    /< −20 °C.*Tarkista.*\+1 %/,
-    /−20…0 °C.*Hyvä.*\+3 %/,
-    /> 0 °C.*Hyvä.*\+5 %/,
+    /< −20\s°C.*Tarkista.*\+1 %/,
+    /−20…0\s°C.*Hyvä.*\+3 %/,
+    /> 0\s°C.*Hyvä.*\+5 %/,
   ]);
   await expect(result).toContainText(/3\s922 → 2\s139/);
   await valve.selectOption("TU");
@@ -326,4 +326,44 @@ test("retrofit respects the source refrigerant and never substitutes an unsuppor
   await expect(page.locator(".retrofit")).toContainText(
     "ei ole tarkistettuja vaihtotietoja",
   );
+});
+
+test("retrofit separates incompatible valves, conditional ranges and unavailable pairs", async ({
+  page,
+}) => {
+  await page.goto("/#/retrofit");
+  const valve = page.getByRole("combobox", {
+    name: "Termostaattinen paisuntaventtiili",
+  });
+  const from = page.getByRole("combobox", { name: "Nykyinen aine" });
+  const to = page.getByRole("combobox", { name: "Korvaava aine" });
+  const result = page.getByRole("region", { name: "Venttiilin arvio" });
+  await to.selectOption("r448a");
+  await valve.selectOption("TE 5");
+  await expect(result).toContainText("Venttiili ei sovellu");
+  await expect(result.locator(".retrofit-turn")).toHaveCount(0);
+  await expect(result).not.toContainText("Ei säätömuutosta");
+  await expect(result.locator("tbody tr")).toHaveText([
+    /Heikko.*\+36 %/,
+    /Heikko.*\+37 %/,
+    /Heikko.*\+35 %/,
+  ]);
+  await valve.selectOption("TE 12/TE 20");
+  await to.selectOption("r407h");
+  await expect(result).toContainText("8 kierrosta myötäpäivään");
+  await expect(result).toContainText("Heikko sopivuus · −20…0 °C, > 0 °C");
+  await expect(result).toContainText("Tarkista sopivuus · < −20 °C");
+  await valve.selectOption("TU");
+  await expect(to).toHaveValue("");
+  await expect(result).toHaveCount(0);
+  await valve.selectOption("TE 12/TE 20");
+  await expect(to).toHaveValue("");
+  await from.selectOption("r22");
+  await to.selectOption("r417c");
+  await expect(result).toContainText("Venttiili ei sovellu");
+  await expect(result).toContainText("Vertailukelpoisia GWP-arvoja ei ole");
+  await from.selectOption("r407c");
+  await to.selectOption("r448a");
+  await expect(result).toContainText("2 kierrosta vastapäivään");
+  await noOverflow(page);
 });

@@ -9,10 +9,10 @@
     },
     "changes": {
       "fi": [
-        "Vertaa kylmäaineen vaihdon vaikutusta Danfossin T2/TE2- ja TU-paisuntaventtiileihin. Näet tulistuksen ohjeellisen säädön sekä venttiilin sopivuuden ja kapasiteetin muutoksen kolmella höyrystymislämpötilan alueella."
+        "Kylmäaineen vaihto kattaa 232 yhdistelmää Danfossin T2/TE2-, TU-, TE- ja TGE-venttiileille. Lähtöaine voi olla R404A, R134a, R407C tai R22. Näet sopivuuden ja kapasiteetin muutoksen kolmella lämpötila-alueella. Jos valmistaja ei suosittele yhdistelmää, työkalu ei anna säätöohjetta."
       ],
       "en": [
-        "Compare refrigerant changes for Danfoss T2/TE2 and TU expansion valves. See the suggested superheat adjustment, valve suitability and capacity changes across three evaporating temperature ranges."
+        "Refrigerant retrofit covers 232 combinations for Danfoss T2/TE2, TU, TE and TGE valves using R404A, R134a, R407C or R22. Compare suitability and capacity changes across three temperature ranges. No adjustment is shown for combinations the manufacturer advises against."
       ]
     }
   },

@@ -8,7 +8,7 @@ Dates describe versions, not the build time of each deployment. Beta releases do
 
 Refrigerant retrofit
 
-- Compare refrigerant changes for Danfoss T2/TE2 and TU expansion valves. See the suggested superheat adjustment, valve suitability and capacity changes across three evaporating temperature ranges.
+- Refrigerant retrofit covers 232 combinations for Danfoss T2/TE2, TU, TE and TGE valves using R404A, R134a, R407C or R22. Compare suitability and capacity changes across three temperature ranges. No adjustment is shown for combinations the manufacturer advises against.
 
 ## 0.5.0-beta.10 — 2026-11-17 · Beta
 

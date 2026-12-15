@@ -33,6 +33,13 @@
   font-size: 0.8125rem;
   color: var(--text-secondary);
 }
+.retrofit-incompatible {
+  background: var(--status-error-background);
+  color: var(--status-error-foreground);
+}
+.retrofit-incompatible .retrofit-pair {
+  color: inherit;
+}
 .retrofit-result h2 {
   margin: 0;
   font-size: 1.0625rem;

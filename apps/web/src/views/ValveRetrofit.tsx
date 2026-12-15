@@ -27,6 +27,36 @@ function verifiedGwp(id: string) {
   if (Number.isFinite(value)) return Math.round(value);
 }
 
+function SuperheatAdjustment({ turns }: { turns: number }) {
+  const {
+    data: { locale },
+  } = useApp();
+  const l = (fi: string, en: string) => (locale === "fi" ? fi : en);
+  const amount = Math.abs(turns);
+  const Direction = turns === 0 ? Minus : turns > 0 ? RotateCw : RotateCcw;
+  const adjustment =
+    turns === 0
+      ? l("Ei säätömuutosta", "No adjustment")
+      : [
+          formatNumber(amount, locale),
+          amount === 1 ? l("kierros", "turn") : l("kierrosta", "turns"),
+          turns > 0
+            ? l("myötäpäivään", "clockwise")
+            : l("vastapäivään", "counterclockwise"),
+        ].join(" ");
+  return (
+    <div className="retrofit-turn">
+      <Direction size={32} aria-hidden="true" />
+      <div>
+        <span>
+          {l("Tulistuksen ohjeellinen säätö", "Suggested superheat adjustment")}
+        </span>
+        <strong>{adjustment}</strong>
+      </div>
+    </div>
+  );
+}
+
 export function ValveRetrofit({ initialId }: { initialId?: string }) {
   const {
     t,
@@ -47,19 +77,14 @@ export function ValveRetrofit({ initialId }: { initialId?: string }) {
     check: [CircleAlert, l("Tarkista", "Check")],
     poor: [CircleX, l("Heikko", "Poor")],
   } as const;
-  const ranges = ["< −20 °C", "−20…0 °C", "> 0 °C"];
-  const turns = result?.clockwiseTurns;
-  const amount = Math.abs(turns ?? 0);
-  const Direction = !turns ? Minus : turns > 0 ? RotateCw : RotateCcw;
-  const adjustment = !turns
-    ? l("Ei säätömuutosta", "No adjustment")
-    : [
-        formatNumber(amount, locale),
-        amount === 1 ? l("kierros", "turn") : l("kierrosta", "turns"),
-        turns > 0
-          ? l("myötäpäivään", "clockwise")
-          : l("vastapäivään", "counterclockwise"),
-      ].join(" ");
+  const ranges = ["< −20 °C", "−20…0 °C", "> 0 °C"];
+  const incompatible = result?.clockwiseTurns === "incompatible";
+  const limits = (status: "poor" | "check") =>
+    result?.bands.flatMap(([value], index) =>
+      value === status ? [ranges[index]] : [],
+    ) ?? [];
+  const poor = limits("poor");
+  const check = limits("check");
   const option = (id: string) => (
     <option key={id} value={id}>
       {byId.get(id)?.designation ?? id}
@@ -83,7 +108,17 @@ export function ValveRetrofit({ initialId }: { initialId?: string }) {
           )}
           <select
             value={valve}
-            onChange={(event) => setValve(event.target.value)}
+            onChange={(event) => {
+              const model = event.target.value;
+              setValve(model);
+              if (
+                !valveReferences.some(
+                  (row) =>
+                    row.valve === model && row.from === from && row.to === to,
+                )
+              )
+                setTo("");
+            }}
           >
             {retrofitValves.map((model) => (
               <option key={model} value={model}>
@@ -136,44 +171,52 @@ export function ValveRetrofit({ initialId }: { initialId?: string }) {
           </p>
         ) : (
           <section aria-label={l("Venttiilin arvio", "Valve assessment")}>
-            <div className="retrofit-result">
+            <div
+              className={
+                incompatible
+                  ? "retrofit-result retrofit-incompatible"
+                  : "retrofit-result"
+              }
+            >
               <p className="retrofit-pair mono">
                 Danfoss {valve} · {byId.get(from)?.designation} →{" "}
                 {byId.get(to)?.designation}
               </p>
-              <h2>
-                {result.bands.every(([status]) => status === "good")
-                  ? l("Venttiiliä voi käyttää", "Valve can be used")
-                  : l(
-                      "Venttiili sopii varauksin",
-                      "Valve suitability depends on range",
-                    )}
-              </h2>
-              {result.bands[0][0] !== "good" && (
-                <p className="retrofit-limit">
-                  {result.bands[0][0] === "poor"
-                    ? l(
-                        "Jos höyrystymislämpötila on alle −20 °C, sopivuus on heikko. Tarkista mitoitus.",
-                        "Poor suitability below −20 °C. Check valve sizing.",
-                      )
-                    : l(
-                        "Tarkista sopivuus, jos höyrystymislämpötila on alle −20 °C.",
-                        "Check suitability if the evaporating temperature is below −20 °C.",
-                      )}
-                </p>
-              )}
-              <div className="retrofit-turn">
-                <Direction size={32} aria-hidden="true" />
-                <div>
-                  <span>
+              {result.clockwiseTurns === "incompatible" ? (
+                <>
+                  <h2>{l("Venttiili ei sovellu", "Valve incompatible")}</h2>
+                  <p className="retrofit-limit">
                     {l(
-                      "Tulistuksen ohjeellinen säätö",
-                      "Suggested superheat adjustment",
+                      "Danfoss ei suosittele tätä yhdistelmää. Tarkista korvaava venttiili valmistajalta.",
+                      "Danfoss does not recommend this combination. Check with the manufacturer for a suitable valve.",
                     )}
-                  </span>
-                  <strong>{adjustment}</strong>
-                </div>
-              </div>
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h2>
+                    {poor.length || check.length
+                      ? l(
+                          "Venttiili sopii varauksin",
+                          "Valve suitability depends on range",
+                        )
+                      : l("Venttiiliä voi käyttää", "Valve can be used")}
+                  </h2>
+                  {poor.length > 0 && (
+                    <p className="retrofit-limit">
+                      {l("Heikko sopivuus", "Poor suitability")} ·{" "}
+                      {poor.join(", ")}
+                    </p>
+                  )}
+                  {check.length > 0 && (
+                    <p className="retrofit-limit">
+                      {l("Tarkista sopivuus", "Check suitability")} ·{" "}
+                      {check.join(", ")}
+                    </p>
+                  )}
+                  <SuperheatAdjustment turns={result.clockwiseTurns} />
+                </>
+              )}
             </div>
             <table>
               <caption>
@@ -212,7 +255,7 @@ export function ValveRetrofit({ initialId }: { initialId?: string }) {
                 })}
               </tbody>
             </table>
-            {oldGwp !== undefined && newGwp !== undefined && (
+            {oldGwp !== undefined && newGwp !== undefined ? (
               <p className="retrofit-gwp">
                 <span>
                   GWP<sub>100</sub> (EU 2024/573)
@@ -221,6 +264,13 @@ export function ValveRetrofit({ initialId }: { initialId?: string }) {
                   {formatNumber(oldGwp, locale)} →{" "}
                   {formatNumber(newGwp, locale)}
                 </strong>
+              </p>
+            ) : (
+              <p className="retrofit-gwp">
+                {l(
+                  "Vertailukelpoisia GWP-arvoja ei ole molemmille aineille.",
+                  "Comparable GWP values are unavailable for this pair.",
+                )}
               </p>
             )}
           </section>
@@ -238,8 +288,8 @@ export function ValveRetrofit({ initialId }: { initialId?: string }) {
         </summary>
         <p>
           {l(
-            "Danfossin yleisarvion mukaan venttiiliä voi käyttää kaikissa mukana olevissa yhdistelmissä. PhaseKit näyttää varauksen, jos sopivuus heikkenee jollakin lämpötila-alueella.",
-            "Danfoss gives a positive overall valve assessment for every combination listed here. PhaseKit flags any temperature range with reduced suitability.",
+            "Mukana ovat valmistajan työkalusta tarkistetut A1-luokan aineiden väliset vaihdot. Jos Danfoss ei suosittele yhdistelmää, säätöä ei näytetä. Muissa tapauksissa tarkista sopivuus oman höyrystymislämpötilan kohdalta.",
+            "Only verified A1 to A1 combinations are listed. No adjustment is shown if Danfoss advises against the combination. Otherwise, check the rating at your evaporating temperature.",
           )}
         </p>
         <p>
@@ -277,8 +327,8 @@ export function ValveRetrofit({ initialId }: { initialId?: string }) {
         </p>
         <p>
           {l(
-            "GWP-arvot on pyöristetty PhaseKitin kylmäainetiedoista.",
-            "GWP values are rounded from PhaseKit refrigerant data.",
+            "GWP-arvot näytetään pyöristettyinä, kun molemmille aineille on varmennettu arvo samalla EU 2024/573 -perusteella.",
+            "Rounded GWP values are shown only when both refrigerants have verified values on the same EU 2024/573 basis.",
           )}
         </p>
       </details>
