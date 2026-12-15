@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.5.0-beta.11",
+    "date": "2026-12-15",
+    "channel": "beta",
+    "title": {
+      "fi": "Kylmäaineen vaihto",
+      "en": "Refrigerant retrofit"
+    },
+    "changes": {
+      "fi": [
+        "Vertaa kylmäaineen vaihdon vaikutusta Danfossin T2/TE2- ja TU-paisuntaventtiileihin. Näet tulistuksen ohjeellisen säädön sekä venttiilin sopivuuden ja kapasiteetin muutoksen kolmella höyrystymislämpötilan alueella."
+      ],
+      "en": [
+        "Compare refrigerant changes for Danfoss T2/TE2 and TU expansion valves. See the suggested superheat adjustment, valve suitability and capacity changes across three evaporating temperature ranges."
+      ]
+    }
+  },
+  {
     "version": "0.5.0-beta.10",
     "date": "2026-11-17",
     "channel": "beta",

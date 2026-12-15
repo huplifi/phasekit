@@ -1,3 +1,4 @@
+import { ValveRetrofit } from "./views/ValveRetrofit";
 import { Coverage } from "./views/Coverage";
 import { Symbols } from "./views/Symbols";
 import { HeatQuantityCalculator } from "./views/HeatQuantityCalculator";
@@ -398,6 +399,7 @@ export function App() {
     "shsc",
     "co2e",
     "compare",
+    "retrofit",
     "convert",
     "thermal-power",
     "heat-quantity",
@@ -589,6 +591,8 @@ export function App() {
             ) : (
               <p className="notice">{t("unknownId")}</p>
             )
+          ) : section === "retrofit" ? (
+            <ValveRetrofit key={id ?? "retrofit"} initialId={id} />
           ) : section === "compare" ? (
             <Compare />
           ) : section === "tools" ? (

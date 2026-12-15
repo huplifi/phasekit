@@ -4,6 +4,12 @@ Generated from [data/releases.json](data/releases.json). Edit that bilingual sou
 
 Dates describe versions, not the build time of each deployment. Beta releases do not update the stable site. The history starts with the recorded 0.1.0 stable baseline; earlier unversioned updates are not reconstructed.
 
+## 0.5.0-beta.11 — 2026-12-15 · Beta
+
+Refrigerant retrofit
+
+- Compare refrigerant changes for Danfoss T2/TE2 and TU expansion valves. See the suggested superheat adjustment, valve suitability and capacity changes across three evaporating temperature ranges.
+
 ## 0.5.0-beta.10 — 2026-11-17 · Beta
 
 Signed values and familiar calculator controls
